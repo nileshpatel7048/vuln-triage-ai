@@ -29,8 +29,10 @@ def index(corpus):
 
 
 def test_corpus_loaded(corpus):
+    # Thresholds hold for the committed sample fixture (all 512 CVEs, subset of
+    # findings) and for the full dataset alike.
     s = corpus.stats()
-    assert s["findings"] > 5000
+    assert s["findings"] > 300
     assert s["unique_cves"] > 400
     assert s["assets"] > 1000
 

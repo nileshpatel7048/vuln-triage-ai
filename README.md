@@ -29,7 +29,15 @@ fit** to the label.
 
 ## The data (what actually shipped, verified on load)
 
-Two files under `sample_data/` (a dev/test fixture — see [Data in production](#data-in-production)):
+> **What's in the repo:** `sample_data/` ships a **committed fixture** — all **512 CVEs**
+> with a subset of findings (662 findings, ~24 MB) — so a fresh clone runs `demo.py` and the
+> tests out of the box. Because the retrieval corpus dedups to one doc per CVE, the fixture
+> reproduces the **retrieval** eval identically and **prioritization** near-identically. The
+> **full** dataset (6,005 findings, ~350 MB) is *not* committed (exceeds GitHub's file limit and
+> is customer data); point `COGENT_DATA_DIR` at it to reproduce every number exactly. Figures
+> below describe the full dataset.
+
+Two source files (`sample_data/`):
 
 - `vulns_data_scrubbed.json` (~350 MB) — **6,005 findings**, one per (asset, vulnerability)
   pair, covering **512 unique CVEs**. Each finding embeds a full NVD record (CVSS v2/v3
@@ -57,10 +65,9 @@ Two files under `sample_data/` (a dev/test fixture — see [Data in production](
 
 ## Data in production
 
-`sample_data/` is a **dev/test fixture**, not how the system is fed in production. It's a
-scrubbed snapshot kept out of git (too large for GitHub, and it's customer data); place the
-files locally per [Setup](#setup). In a real deployment, data does not live in the repo — the
-change is small because the data path and the data *source* are both boundaries:
+`sample_data/` is a **dev/test fixture** (a small committed subset), not how the system is fed
+in production. In a real deployment, data does not live in the repo — the change is small
+because the data path and the data *source* are both boundaries:
 
 1. **The path is config, not code.** `COGENT_DATA_DIR` (env / `config.yaml`) points the loader
    at wherever the files actually live — a mounted volume, a sidecar sync from object storage
@@ -272,18 +279,16 @@ Requires Python 3.11+ (verified on 3.14, Apple Silicon).
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 
-# Data is NOT committed (scrubbed customer data, ~366MB, exceeds GitHub's limit).
-# Place the two files here before building the index:
-#   sample_data/vulns_data_scrubbed.json
-#   sample_data/asset_data_scrubbed.json
-# (or point COGENT_DATA_DIR at their location).
-
+# The sample_data/ fixture is already committed — nothing to download.
 cp .env.example .env          # optional: add ANTHROPIC_API_KEY to enable Claude synthesis
 python scripts/build_index.py # ~25s cold (embeds corpus), then cached to .index_cache/
+python scripts/demo.py        # runs all four workflows on the fixture
 ```
 
 The embedding model (`bge-small-en-v1.5`, ~130 MB) downloads from Hugging Face on first run.
-`build_index.py` fails fast with a clear message if the data files are missing.
+To run against the **full** dataset instead, point `COGENT_DATA_DIR` at the folder holding the
+full `vulns_data_scrubbed.json` / `asset_data_scrubbed.json`; `build_index.py` fails fast with a
+clear message if data files are missing.
 
 ## Usage
 
