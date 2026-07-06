@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+.DS_Store
+# Built index artifacts (regenerable via scripts/build_index.py)
+.index_cache/
+# Sample data (~366MB, incl. a 350MB file that exceeds GitHub's limit) and is
+# scrubbed customer data — not committed. Place the two JSON files here locally
+# (see README "Setup"). In production this folder is not shipped either.
+sample_data/

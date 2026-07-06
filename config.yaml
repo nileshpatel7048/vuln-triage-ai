@@ -1,0 +1,24 @@
+# Baseline configuration (optional). Env vars (COGENT_*) override anything here;
+# field defaults apply for anything omitted. Delete this file to run on defaults.
+#
+# Effective load order (highest first):  process env  >  .env  >  config.yaml  >  defaults
+
+# Dense-vector backend: "memory" (exact brute-force cosine, right for this scale)
+# or "faiss" (HNSW approximate NN — same interface, for scale-out demonstration).
+retriever_backend: memory
+
+# Reranking: "llm" (Claude, with justification) | "heuristic" (deterministic, no key)
+# | "off" (passthrough). "llm" auto-falls back to heuristic when no API key is set.
+rerank_strategy: llm
+
+# Index at CVE level (dedup, ~512 docs) or per finding (~6k).
+index_granularity: cve
+
+# Retrieval knobs
+chunk_size: 900
+chunk_overlap: 120
+default_top_k: 5
+candidate_k: 20
+rrf_k: 60
+
+log_level: INFO
